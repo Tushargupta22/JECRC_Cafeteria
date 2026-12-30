@@ -598,8 +598,8 @@ export const RewardsPlus: React.FC = () => {
           </div>
 
           {/* Right 7 Columns: Today's Top Spenders Podium & Full Standings */}
-          <div className="flex flex-col gap-space-lg lg:col-span-7">
-            <div className="relative bg-surface-container-lowest shadow-md p-4 sm:p-space-lg md:p-space-xl border border-surface-container/60 rounded-3xl overflow-hidden">
+          <div className="flex flex-col gap-space-lg lg:col-span-7 lg:sticky lg:top-32 lg:self-start lg:max-h-[calc(100vh-9rem)] lg:overflow-y-auto">
+            <div className="relative shrink-0 bg-surface-container-lowest shadow-md p-4 sm:p-space-lg md:p-space-xl border border-surface-container/60 rounded-3xl overflow-hidden">
               <div className="flex sm:flex-row flex-col justify-between sm:items-center gap-space-xs mb-space-lg">
                 <div>
                   <div className="flex items-center gap-space-xs">
