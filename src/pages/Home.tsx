@@ -8,7 +8,7 @@ import { offerApi, leaderboardApi, dealsApi, BackendOffer, LeaderboardEntry, Dea
 
 export const Home: React.FC = () => {
   const { itemCount, total, addToCart, setIsCartDrawerOpen, applyCoupon } = useCart();
-  const { student, user, isAuthenticated, openAuthModal } = useStudent();
+  const { student, user, isAuthenticated } = useStudent();
   const { menuItems } = useAdminKitchen();
 
   const [recommendedCategory, setRecommendedCategory] = useState<'all' | 'beverages' | 'grill' | 'healthy'>('all');
@@ -316,23 +316,6 @@ export const Home: React.FC = () => {
                     Smart campus dining • Pre-order meals, track live kitchen tokens &amp; earn loyalty rewards
                   </p>
                 </div>
-              </div>
-              <div className="flex items-center gap-space-xs">
-                <button
-                  type="button"
-                  onClick={() => openAuthModal('login', 'student')}
-                  className="flex items-center gap-1.5 bg-primary-container shadow-sm hover:shadow px-space-md py-2 rounded-xl font-label-md font-bold text-label-md text-on-primary transition-all cursor-pointer"
-                >
-                  <span className="text-lg material-symbols-outlined">login</span>
-                  <span>Sign In</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openAuthModal('register', 'student')}
-                  className="bg-surface-container hover:bg-surface-container-high px-space-sm py-2 rounded-xl font-label-md font-semibold text-label-md text-on-surface transition-colors cursor-pointer"
-                >
-                  Create Account
-                </button>
               </div>
             </div>
           )}
