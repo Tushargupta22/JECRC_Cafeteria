@@ -303,7 +303,7 @@ export const Menu: React.FC = () => {
           </section>
 
           {/* 4-Column Sticky Cart Summary Panel / Tray */}
-          <aside className="xl:col-span-4 w-full sticky top-28 hidden xl:block">
+          <aside className="xl:col-span-4 w-full sticky top-32 self-start max-h-[calc(100vh-9rem)] overflow-y-auto hidden xl:block">
             <CartTray />
           </aside>
         </div>
