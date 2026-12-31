@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs';
+import mongoose from 'mongoose';
 import path from 'path';
 import fs from 'fs';
 import User from '../models/User.js';
@@ -111,12 +112,21 @@ export const register = async (req, res, next) => {
 
 export const login = async (req, res, next) => {
   try {
-    const { email, password, portal } = req.body;
+    const { email, password, portal } = req.body || {};
 
-    if (!email || !password) {
+    if (!email || !password || typeof email !== 'string' || typeof password !== 'string') {
       return res.status(400).json({
         success: false,
         message: 'Please provide both email and password'
+      });
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      console.error('[Auth] Login attempted while database is disconnected (readyState:', mongoose.connection.readyState, ')');
+      return res.status(503).json({
+        success: false,
+        code: 'DB_CONNECTION_ERROR',
+        message: 'Database service is temporarily unavailable. Please try again shortly.'
       });
     }
 
@@ -125,6 +135,14 @@ export const login = async (req, res, next) => {
     // Find user including passwordHash
     const user = await User.findOne({ email: normalizedEmail }).select('+passwordHash');
     if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: portal === 'admin' ? 'Invalid admin credentials.' : 'Invalid email or password'
+      });
+    }
+
+    if (!user.passwordHash || typeof user.passwordHash !== 'string') {
+      console.warn(`[Auth] Login blocked: account ${user._id} has missing or invalid passwordHash.`);
       return res.status(401).json({
         success: false,
         message: portal === 'admin' ? 'Invalid admin credentials.' : 'Invalid email or password'
@@ -153,7 +171,12 @@ export const login = async (req, res, next) => {
       email: user.email
     });
 
-    const rankData = await calculateUserDailyRankAndSpend(user._id);
+    let rankData = { dailyRank: 0, dailySpend: 0 };
+    try {
+      rankData = await calculateUserDailyRankAndSpend(user._id);
+    } catch (rankErr) {
+      console.warn('[Auth] Failed to compute daily rank during login:', rankErr.message);
+    }
 
     res.status(200).json({
       success: true,

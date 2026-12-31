@@ -37,10 +37,23 @@ export const requireAuth = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
+    const isDbError =
+      error?.code === 'DB_CONNECTION_ERROR' ||
+      error?.name === 'MongoNetworkError' ||
+      error?.name === 'MongoServerSelectionError' ||
+      error?.name === 'MongooseServerSelectionError';
+
+    if (isDbError) {
+      return res.status(503).json({
+        success: false,
+        code: 'DB_CONNECTION_ERROR',
+        message: 'Database service is temporarily unavailable. Please try again shortly.'
+      });
+    }
+
     return res.status(401).json({
       success: false,
-      message: 'Authentication failed',
-      error: error.message
+      message: 'Authentication failed'
     });
   }
 };

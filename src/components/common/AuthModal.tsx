@@ -55,6 +55,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (loading) return;
     setError(null);
     setSuccessMessage(null);
     setLoading(true);
@@ -118,7 +119,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, initialMo
         onClose();
       }
     } catch (err: any) {
-      if (portal === 'admin' && (err.status === 401 || err.status === 403 || err.message?.toLowerCase().includes('admin') || err.message?.toLowerCase().includes('unauthorized') || err.message?.toLowerCase().includes('invalid'))) {
+      const status = err?.status;
+      const code = err?.data?.code;
+
+      if (status === 503 || code === 'DB_CONNECTION_ERROR') {
+        setError('Unable to connect to the database. Please try again shortly or contact the administrator.');
+      } else if (status >= 500) {
+        setError('Server error occurred while signing in. Please try again in a moment.');
+      } else if (status === 0) {
+        setError('Network error. Please check your internet connection and try again.');
+      } else if (portal === 'admin' && (status === 401 || status === 403)) {
         setError('Invalid admin credentials.');
       } else {
         setError(err.message || 'Authentication failed. Please verify your credentials.');

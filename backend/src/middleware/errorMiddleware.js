@@ -35,11 +35,29 @@ export const errorHandler = (err, req, res, next) => {
     message = 'Malformed JSON in request body';
   }
 
+  // Handle MongoDB connection / authentication errors without leaking credentials
+  const isMongoConnError =
+    err.code === 'DB_CONNECTION_ERROR' ||
+    err.name === 'MongoNetworkError' ||
+    err.name === 'MongoServerSelectionError' ||
+    err.name === 'MongooseServerSelectionError' ||
+    (err.name === 'MongoServerError' && err.code === 8000);
+
+  if (isMongoConnError) {
+    statusCode = 503;
+    message = 'Database service is temporarily unavailable. Please try again shortly.';
+  }
+
   const isProduction = process.env.NODE_ENV === 'production';
+
+  if (statusCode >= 500) {
+    console.error(`[API Error] ${req.method} ${req.originalUrl} -> ${statusCode}:`, err.message);
+  }
 
   res.status(statusCode).json({
     success: false,
-    message,
+    ...(isMongoConnError ? { code: 'DB_CONNECTION_ERROR' } : {}),
+    message: isProduction && statusCode === 500 ? 'Internal Server Error' : message,
     ...(isProduction ? {} : { stack: err.stack })
   });
 };

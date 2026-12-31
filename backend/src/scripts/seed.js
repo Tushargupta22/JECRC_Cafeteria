@@ -211,8 +211,11 @@ export const seedDatabase = async () => {
     console.log('Real students and admins can register and sign in directly.');
     console.log('====================================================\n');
   } catch (error) {
-    console.error('[Seed] Database Seeding Error:', error);
-    process.exit(1);
+    console.error('[Seed] Database Seeding Error:', error.message);
+    if (process.argv[1]?.endsWith('seed.js')) {
+      process.exit(1);
+    }
+    throw error;
   }
 };
 
